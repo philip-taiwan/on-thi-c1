@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b4e">
+<title>Ôn thi C1 cấp tốc</title>
+<style>
+:root{--navy:#102b4e;--blue:#2463eb;--sky:#eaf2ff;--ink:#17243a;--muted:#63738a;--line:#dce4ef;--bg:#f4f7fb;--green:#16845b;--red:#c83d4b;--amber:#a86b00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102b4e,#174e86);color:#fff}
+h1{font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.1;margin:0 0 10px}
+header p{max-width:760px;color:#d7e8ff;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-4px}
+.stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #17365d0b}
+.stat{padding:15px}.stat b{display:block;font-size:25px;color:var(--navy)}.stat small{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+nav button.active,.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:var(--sky);border-color:#d2e2ff;color:#164ba9}
+.btn.danger{background:#fff1f1;border-color:#ffd6d6;color:#a72b38}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 6px;font-size:22px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.chip{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;background:var(--sky);color:#1a4da5;font-size:12px;font-weight:700}
+.chip.red{background:#fff0f0;color:#a92c38}.chip.gold{background:#fff5dc;color:#8b5c00}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qtext{font-size:20px;font-weight:750;line-height:1.35;margin:12px 0 16px}
+.options{display:grid;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer}
+.opt:hover{border-color:#9bb8ef;background:#f8fbff}
+.opt input{margin-top:4px;accent-color:var(--blue)}
+.opt.correct{border-color:#72c49d;background:#effaf4}.opt.wrong{border-color:#e59aa1;background:#fff2f2}
+.feedback{padding:13px;border-radius:12px;margin-top:14px;background:#eef6ff;border:1px solid #d7e8ff}
+.feedback.good{background:#edfaf3;border-color:#c4ead4}.feedback.bad{background:#fff1f1;border-color:#f3c9cd}
+.explain{margin-top:6px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=search]{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}
+.progress{height:9px;border-radius:99px;background:#e8edf5;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue);width:0}
+.list{display:grid;gap:8px}
+.critical-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.critical-item.done{background:#f0faf4;border-color:#c5e7d2}
+.critical-item .num{font-weight:800;color:var(--navy);min-width:48px}
+.critical-item label{display:flex;gap:10px;align-items:center;flex:1;cursor:pointer}
+.critical-item input{accent-color:var(--green)}
+.fact{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.fact strong{display:block;font-size:26px;color:var(--navy)}
+.fact small{color:var(--muted)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:12px;padding:18px 2px 35px}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--navy)}
+.kbd{font:12px ui-monospace,monospace;background:#eef1f6;padding:2px 5px;border-radius:5px}
+a{color:#1554b8}
+body{font-size:1rem;overflow-wrap:anywhere}
+header{
+ padding:24px max(20px,calc((100% - 1140px)/2),env(safe-area-inset-right)) 24px max(20px,calc((100% - 1140px)/2),env(safe-area-inset-left));
+ padding-top:max(24px,env(safe-area-inset-top))
+}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.wrap{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row>*{min-width:0}
+.home-actions{margin-bottom:0}
+nav{scroll-margin-top:max(8px,env(safe-area-inset-top))}
+nav button,.btn,select,input[type=search]{min-height:44px;max-width:100%;font:inherit}
+nav button,.btn{font-weight:700;line-height:1.2;touch-action:manipulation}
+nav button,.btn,summary{white-space:normal}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.opt:focus-within{
+ outline:3px solid #1554b8;outline-offset:2px
+}
+.learn-tools{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,20rem);gap:8px;margin-top:12px}
+.learn-tools>*{width:100%;min-width:0}
+.learn-controls,.exam-controls{
+ position:sticky;top:env(safe-area-inset-top,0px);z-index:1;
+ border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 4px 12px #17365d14;
+ margin:12px 0;padding:8px
+}
+.learn-controls{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.learn-nav-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.learn-status{color:var(--navy);font-weight:700}
+.learn-actions{margin-top:12px}
+.sample-note{border-left:3px solid #93c5fd;padding-left:10px}
+.qtext{font-size:clamp(1.125rem,3vw,1.35rem);scroll-margin-top:calc(6.5rem + env(safe-area-inset-top,0px))}
+.opt{min-height:48px;touch-action:manipulation}
+.opt input,.critical-item input{width:20px;height:20px;flex:0 0 20px;margin:2px 0 0}
+.opt span{min-width:0}
+.critical-item label{min-height:44px}
+.critical-item .num{flex-shrink:0}
+.critical-item>span:last-child{min-width:0}
+.exam-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.exam-question{padding:15px;margin:12px 0}
+#sources p>a:not(.btn),summary{display:flex;align-items:center;min-height:44px}
+iframe,svg{max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:760px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ header{padding-right:max(14px,env(safe-area-inset-right));padding-left:max(14px,env(safe-area-inset-left))}
+ .wrap{padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}
+ .panel,.stat{padding:12px}
+ .stat b{font-size:1.25rem}
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+ nav button{padding:8px 4px}
+ .learn-controls{grid-template-columns:minmax(0,1fr)}
+ .learn-status{text-align:center}
+ .home-actions>.btn,.learn-actions>.btn{flex:1 1 auto}
+ .exam-question{padding:12px}
+}
+@media(max-width:390px){
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learn-tools{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Ôn thi C1 cấp tốc</h1>
+ <p class="sample-note">Web có 35 câu mẫu tự biên soạn. Mở mục “Tài liệu gốc” để xem bộ 600 câu chính thức của Cục CSGT.</p>
+</header>
+<main class="wrap">
+ <section class="stats">
+  <div class="stat"><b>35 câu</b><small>Đề lý thuyết C1</small></div>
+  <div class="stat"><b>22 phút</b><small>Thời gian làm bài</small></div>
+  <div class="stat"><b>32/35</b><small>Điểm tối thiểu</small></div>
+  <div class="stat"><b>1 câu</b><small>Điểm liệt – sai là trượt</small></div>
+ </section>
+ <nav id="studyTabs" aria-label="Các mục ôn thi">
+  <button class="active" data-tab="home" aria-current="true">Tổng quan</button>
+  <button data-tab="learn">Học nhanh</button>
+  <button data-tab="critical">60 điểm liệt</button>
+  <button data-tab="numbers">Số liệu</button>
+  <button data-tab="exam">Thi thử 35 câu</button>
+  <button data-tab="sources">Tài liệu gốc</button>
+ </nav>
+ <section id="home" class="tab">
+  <div class="panel">
+   <h2>Kế hoạch ôn cấp tốc tối nay</h2>
+   <p class="muted">Không cố đọc đều 600 câu. Hãy khóa phần điểm liệt trước, sau đó làm đề mô phỏng và quay lại câu sai.</p>
+   <div class="grid">
+    <div class="fact"><strong>1</strong><b>Ôn 60 câu điểm liệt</b><small>Đánh dấu đã ôn từng câu; mục tiêu không bỏ sót câu nào.</small></div>
+    <div class="fact"><strong>2</strong><b>Học số liệu và quy tắc</b><small>Nhớ con số kèm điều kiện áp dụng, tránh học thuộc rời rạc.</small></div>
+    <div class="fact"><strong>3</strong><b>Làm đề 35 câu</b><small>Canh 22 phút; phải đạt ít nhất 32 câu và không sai câu liệt.</small></div>
+    <div class="fact"><strong>4</strong><b>Ôn lại câu sai</b><small>Đọc lời giải, làm lại đến khi trả lời đúng mà không nhìn đáp án.</small></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>Tiến độ ôn điểm liệt</h2>
+   <div class="row" style="justify-content:space-between"><b id="criticalProgressText">0/60 câu đã ôn</b><span class="muted" id="criticalPercent">0%</span></div>
+   <div class="progress" style="margin-top:9px"><span id="criticalProgressBar"></span></div>
+   <p class="row home-actions"><button class="btn primary" onclick="showTab('critical')">Bắt đầu ôn 60 câu →</button> <button class="btn ghost" onclick="showTab('exam')">Làm đề thử →</button></p>
+  </div>
+  <div class="panel">
+   <h2>Lưu ý quan trọng</h2>
+   <p>Đây là web ôn tập ngoại tuyến với bộ câu hỏi luyện tập tự biên soạn và danh sách số câu điểm liệt. Phần luyện tập không phải nguyên văn 600 câu chính thức. Dùng nút “Tài liệu gốc” để mở ngân hàng đầy đủ và đối chiếu câu trả lời chính thức.</p>
+  </div>
+ </section>
+ <section id="learn" class="tab hidden">
+  <div class="panel">
+   <h2>Học nhanh có giải thích</h2>
+   <div class="muted">Chọn đáp án để xem giải thích. Câu trả lời sai được lưu để ôn lại.</div>
+   <div class="learn-tools">
+    <select id="filter" aria-label="Lọc nhóm câu hỏi"><option value="all">Tất cả nhóm</option><option value="Quy tắc">Quy tắc</option><option value="Điểm liệt">Điểm liệt (1 câu mẫu)</option><option value="Câu sai">Câu sai của tôi</option><option value="Văn hóa">Văn hóa</option><option value="Kỹ thuật">Kỹ thuật</option><option value="Cấu tạo">Cấu tạo</option><option value="Biển báo">Biển báo</option><option value="Sa hình">Sa hình</option></select>
+    <input id="search" type="search" placeholder="Tìm nội dung hoặc số câu…" aria-label="Tìm nội dung hoặc số câu">
+   </div>
+   <div class="row" style="justify-content:space-between;margin-top:12px"><span id="learnCount" class="muted"></span><button class="btn ghost" onclick="shuffleLearn()">Trộn câu</button></div>
+   <div id="learnControls" class="learn-controls hidden" role="group" aria-label="Điều hướng câu luyện tập">
+    <span id="learnPosition" class="learn-status" role="status"></span>
+    <div class="learn-nav-buttons">
+     <button class="btn" onclick="moveLearn(-1)">← Câu trước</button>
+     <button id="learnNext" class="btn primary" onclick="moveLearn(1)">Câu tiếp →</button>
+    </div>
+   </div>
+   <div id="learnAnnouncement" class="sr-only" role="status"></div>
+   <div id="learnCard"></div>
+   <div id="learnActions" class="toolbar learn-actions hidden">
+    <button class="btn ghost" onclick="retryLearn()">Làm lại câu này</button>
+    <button id="learnMastered" class="btn ghost hidden" onclick="markMastered()">✓ Đã thuộc</button>
+   </div>
+   <div class="feedback" style="margin-top:16px">
+    <b>Muốn luyện nguyên văn toàn bộ 600 câu chính thức?</b>
+    <p style="margin:6px 0 10px">Bộ câu hỏi đầy đủ có phần ôn từng câu, lưu tiến độ và danh sách câu sai để học lại.</p>
+    <a class="btn primary" target="_blank" rel="noopener" href="https://onthibanglai.vn/on-tap/">Mở ngân hàng 600 câu tương tác ↗</a>
+   </div>
+  </div>
+ </section>
+ <section id="critical" class="tab hidden">
+  <div class="panel">
+   <h2>60 câu xử lý tình huống mất an toàn nghiêm trọng</h2>
+   <p class="muted">Đây là danh sách số câu theo Phụ lục III Công văn 2262/CSGT-P5. Đánh dấu sau khi bạn đã mở và hiểu câu đó trong ngân hàng chính thức.</p>
+   <div class="feedback" style="margin:14px 0">
+    <b>Muốn luyện nguyên văn đủ 60 câu, có đáp án và nút trước/tiếp?</b>
+    <p style="margin:6px 0 10px">Bản web tự tạo hiện chỉ có 1 câu điểm liệt mẫu trong phần trắc nghiệm. Dùng ngân hàng tương tác đầy đủ bên dưới để luyện toàn bộ 60 câu.</p>
+    <a class="btn primary" target="_blank" rel="noopener" href="https://onthibanglai.vn/on-tap/?che-do=diem-liet">Luyện đủ 60 câu điểm liệt ↗</a>
+   </div>
+   <div class="row" style="justify-content:space-between"><b id="critDone">0/60 đã ôn</b><button class="btn ghost" onclick="resetCritical()">Đặt lại tiến độ</button></div>
+   <div class="progress" style="margin:10px 0 16px"><span id="critBar"></span></div>
+   <div id="criticalList" class="list"></div>
+   <p class="muted" style="margin-top:14px">Mở ngân hàng 60 câu có đáp án và giải thích: <a target="_blank" rel="noopener" href="https://dulieuphapluat.vn/cong-cu/60-cau-diem-liet-sat-hach-lai-xe.html">Danh sách 60 câu điểm liệt</a>.</p>
+  </div>
+ </section>
+ <section id="numbers" class="tab hidden">
+  <div class="panel">
+   <h2>Những con số phải nhớ</h2>
+   <div class="grid">
+    <div class="fact"><strong>35</strong><b>Số câu thi C1</b><small>Chọn ngẫu nhiên trong bộ 600 câu.</small></div>
+    <div class="fact"><strong>22 phút</strong><b>Thời gian làm bài</b><small>Canh thời gian khi thi thử.</small></div>
+    <div class="fact"><strong>32/35</strong><b>Điểm đạt tối thiểu</b><small>Đạt điểm nhưng sai câu điểm liệt vẫn không đạt.</small></div>
+    <div class="fact"><strong>01</strong><b>Câu điểm liệt mỗi đề</b><small>Phải trả lời đúng.</small></div>
+    <div class="fact"><strong>60</strong><b>Câu điểm liệt trong ngân hàng</b><small>Học hết danh sách số câu ở tab bên cạnh.</small></div>
+    <div class="fact"><strong>0</strong><b>Nồng độ cồn</b><small>Không điều khiển phương tiện khi trong máu/hơi thở có nồng độ cồn.</small></div>
+    <div class="fact"><strong>18 tuổi</strong><b>Tuổi tối thiểu cấp C1</b><small>Nhớ theo hạng giấy phép lái xe.</small></div>
+    <div class="fact"><strong>10 tuổi · 1,35 m</strong><b>Quy tắc an toàn cho trẻ em</b><small>Trẻ dưới 10 tuổi và thấp dưới 1,35 m: không ngồi cùng hàng ghế người lái (trừ xe chỉ có một hàng ghế); dùng thiết bị an toàn phù hợp.</small></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>Cơ cấu đề C1</h2>
+   <div class="list">
+    <div class="critical-item"><span class="num">10</span><span>Quy định chung và quy tắc giao thông</span></div>
+    <div class="critical-item"><span class="num">1</span><span>Tình huống mất an toàn giao thông nghiêm trọng (điểm liệt)</span></div>
+    <div class="critical-item"><span class="num">1</span><span>Văn hóa giao thông, đạo đức, PCCC/cứu hộ</span></div>
+    <div class="critical-item"><span class="num">2</span><span>Kỹ thuật lái xe</span></div>
+    <div class="critical-item"><span class="num">1</span><span>Cấu tạo và sửa chữa</span></div>
+    <div class="critical-item"><span class="num">10</span><span>Báo hiệu đường bộ</span></div>
+    <div class="critical-item"><span class="num">10</span><span>Sa hình và xử lý tình huống</span></div>
+   </div>
+  </div>
+ </section>
+ <section id="exam" class="tab hidden">
+  <div class="panel">
+   <h2>Thi thử mô phỏng C1</h2>
+   <p class="muted">35 câu · 22 phút · 32 câu đúng để đạt · câu 11 là câu điểm liệt trong bộ luyện này.</p>
+   <div id="examIntro"><p>Đề luyện gồm 35 câu mẫu tự biên soạn.</p><button class="btn primary" onclick="startExam()">Bắt đầu làm bài</button></div>
+   <div id="examControls" class="exam-controls hidden">
+    <span id="timer" class="timer" role="timer" aria-label="Thời gian còn lại">22:00</span>
+    <span id="examCount" class="muted" role="status"></span>
+   </div>
+   <div id="examBody" class="hidden"></div>
+   <div id="examResult" class="hidden" tabindex="-1"></div>
+  </div>
+ </section>
+ <section id="sources" class="tab hidden">
+  <div class="panel">
+   <h2>Tài liệu gốc để đối chiếu</h2>
+   <p class="muted">Bộ 600 câu do Cục Cảnh sát giao thông biên soạn, áp dụng từ 01/06/2025; C1 thuộc nhóm dùng toàn bộ 600 câu.</p>
+   <p><a class="btn primary" target="_blank" rel="noopener" href="https://khodulieu.sohoa.tuyenquang.gov.vn/congthongtin/media/edb12a6ad8ecfde537ec02cbb7e2a1b1.pdf">Mở PDF 600 câu của Cục CSGT ↗</a></p>
+   <p><a target="_blank" rel="noopener" href="https://dulieuphapluat.vn/cong-cu/600-cau-hoi-ly-thuyet-lai-xe.html">Ngân hàng 600 câu có đáp án và căn cứ pháp lý (305 câu có giải thích điều luật) ↗</a></p>
+   <p><a target="_blank" rel="noopener" href="https://dulieuphapluat.vn/cong-cu/60-cau-diem-liet-sat-hach-lai-xe.html">60 câu điểm liệt có đáp án ↗</a></p>
+   <p><a target="_blank" rel="noopener" href="https://xaydungchinhsach.chinhphu.vn/huong-dan-su-dung-bo-600-cau-hoi-dung-de-sat-hach-lai-xe-co-gioi-duong-bo-119250513110514585.htm">Hướng dẫn sử dụng bộ câu hỏi trên Báo Chính phủ ↗</a></p>
+   <p><a target="_blank" rel="noopener" href="https://vanban.chinhphu.vn/?classid=1&docid=211194&orggroupid=1&pageid=27160">Luật Trật tự, an toàn giao thông đường bộ 2024 ↗</a></p>
+   <div class="feedback"><b>Quan trọng:</b> Phần giải thích trong web này là diễn giải ngắn để dễ nhớ. Với câu hỏi chính thức, hãy đối chiếu câu chữ và đáp án gạch chân trong PDF/ngân hàng gốc.</div>
+   <details style="margin-top:16px">
+    <summary style="cursor:pointer;font-weight:800;color:#174e86">Mở ngân hàng 600 câu ngay trong trang này</summary>
+    <p class="muted">Cần kết nối Internet. Nếu trang không hiển thị trong khung, dùng liên kết phía trên để mở ở tab mới.</p>
+    <iframe title="Ngân hàng 600 câu hỏi sát hạch lái xe" src="https://dulieuphapluat.vn/cong-cu/600-cau-hoi-ly-thuyet-lai-xe.html" loading="lazy" style="width:100%;height:72vh;border:1px solid #dce4ef;border-radius:12px;background:#fff"></iframe>
+   </details>
+  </div>
+ </section>
+ <footer>Web ôn tập chạy trực tiếp trên trình duyệt, không cần cài đặt. Tiến độ được lưu cục bộ trên thiết bị hiện tại; xóa dữ liệu trình duyệt có thể làm mất tiến độ.</footer>
+</main>
+<script>
+const QUESTIONS = [{"id": 1, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Người điều khiển phương tiện tham gia giao thông đường bộ gồm những ai?", "opts": ["Người điều khiển xe cơ giới, xe thô sơ và xe máy chuyên dùng", "Người được giao nhiệm vụ hướng dẫn giao thông", "Cả hai ý trên"], "a": 0, "why": "“Điều khiển phương tiện” là trực tiếp điều khiển xe. Người hướng dẫn, phân luồng giao thông thuộc nhóm người điều khiển giao thông, không phải người điều khiển phương tiện."}, {"id": 2, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Khi hiệu lệnh của Cảnh sát giao thông khác với tín hiệu đèn giao thông, bạn phải chấp hành theo gì?", "opts": ["Tín hiệu đèn giao thông", "Hiệu lệnh của người điều khiển giao thông", "Biển báo cố định"], "a": 1, "why": "Hiệu lệnh của người điều khiển giao thông được ưu tiên chấp hành. Hãy quan sát người điều khiển giao thông, không cố đi theo đèn khi hiệu lệnh đang khác."}, {"id": 3, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Tại cùng một vị trí, biển báo tạm thời có nội dung khác biển báo cố định. Phải chấp hành biển nào?", "opts": ["Biển báo cố định", "Biển báo tạm thời", "Tùy người lái chọn"], "a": 1, "why": "Biển báo tạm thời được đặt để điều chỉnh giao thông trong tình huống cụ thể như thi công hoặc phân luồng; phải chấp hành biển tạm thời."}, {"id": 4, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Khi đèn tín hiệu chuyển sang màu vàng và bạn chưa đi qua vạch dừng, cách xử lý đúng là gì?", "opts": ["Tăng tốc vượt nhanh", "Dừng trước vạch dừng, trừ trường hợp đã ở trên hoặc qua vạch dừng", "Đi tiếp vì đèn vàng luôn được đi"], "a": 1, "why": "Đèn vàng báo hiệu phải dừng trước vạch dừng; nếu đang ở trên vạch hoặc đã qua vạch thì được đi tiếp. Đèn vàng nhấp nháy phải quan sát, giảm tốc độ và nhường đường khi cần."}, {"id": 5, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Khi gặp người đi bộ đang qua đường tại nơi có vạch dành cho người đi bộ, người lái xe phải làm gì?", "opts": ["Bấm còi để người đi bộ đi nhanh", "Quan sát, giảm tốc độ hoặc dừng lại để bảo đảm an toàn", "Tăng tốc đi trước"], "a": 1, "why": "Người đi bộ đang qua đường tại nơi dành cho họ cần được nhường đường. Chủ động giảm tốc độ hoặc dừng lại, không gây áp lực bằng còi hay tăng tốc."}, {"id": 6, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Phương tiện di chuyển chậm hơn trên đường có nhiều làn cùng chiều nên đi như thế nào?", "opts": ["Đi về bên trái", "Đi về bên phải theo chiều đi của mình", "Đi làn nào cũng được"], "a": 1, "why": "Xe chạy chậm hơn phải đi về bên phải theo chiều đi của mình, trừ trường hợp có quy định tổ chức giao thông khác."}, {"id": 7, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Điểm khác nhau cơ bản giữa dừng xe và đỗ xe là gì?", "opts": ["Dừng xe là đứng yên tạm thời; đỗ xe là đứng yên không giới hạn thời gian", "Dừng xe luôn tắt máy; đỗ xe luôn nổ máy", "Hai khái niệm giống nhau"], "a": 0, "why": "Dừng xe là đứng yên tạm thời trong khoảng thời gian cần thiết. Đỗ xe là trạng thái đứng yên không giới hạn thời gian. Khi đỗ phải thực hiện biện pháp an toàn."}, {"id": 8, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Trước khi vượt xe khác, người lái xe phải bảo đảm điều gì?", "opts": ["Có đủ điều kiện an toàn, báo hiệu và không thuộc trường hợp cấm vượt", "Chỉ cần bật đèn pha", "Chỉ cần xe phía trước chạy chậm"], "a": 0, "why": "Vượt xe chỉ được thực hiện khi đủ điều kiện an toàn, có tín hiệu xin vượt và không rơi vào nơi hoặc trường hợp pháp luật cấm vượt."}, {"id": 9, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Khi lùi xe, người lái xe phải làm gì?", "opts": ["Lùi nhanh để giảm thời gian cản trở", "Quan sát phía sau và hai bên, chỉ lùi khi bảo đảm an toàn", "Chỉ nhìn gương chiếu hậu trong"], "a": 1, "why": "Lùi xe có tầm nhìn hạn chế. Phải quan sát kỹ, có tín hiệu cần thiết và chỉ lùi khi chắc chắn an toàn; cần thiết thì nhờ người hướng dẫn."}, {"id": 10, "cat": "Quy tắc", "critical": false, "numeric": false, "q": "Hành vi nào bị cấm khi đi trên đường cao tốc?", "opts": ["Giữ khoảng cách an toàn", "Đi đúng tốc độ cho phép", "Quay đầu xe, lùi xe hoặc đi ngược chiều"], "a": 2, "why": "Không được quay đầu, lùi xe hoặc đi ngược chiều trên đường cao tốc. Nếu bỏ lỡ lối ra, tiếp tục đến lối ra tiếp theo."}, {"id": 11, "cat": "Điểm liệt", "critical": true, "numeric": true, "q": "Người điều khiển phương tiện tham gia giao thông đường bộ mà trong máu hoặc hơi thở có nồng độ cồn có bị nghiêm cấm không?", "opts": ["Bị nghiêm cấm", "Không bị nghiêm cấm nếu uống ít", "Chỉ cấm với người lái ô tô"], "a": 0, "why": "Quy tắc áp dụng là không điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn. Đừng suy luận theo cảm giác “uống ít vẫn lái được”."}, {"id": 12, "cat": "Văn hóa", "critical": false, "numeric": false, "q": "Khi xảy ra tai nạn giao thông có người bị thương, người liên quan nên ưu tiên xử lý thế nào?", "opts": ["Rời khỏi hiện trường ngay", "Dừng xe an toàn, cứu giúp người bị nạn, cảnh báo nguy hiểm và báo cơ quan chức năng", "Chỉ chụp ảnh rồi đi"], "a": 1, "why": "Không bỏ trốn. Bảo đảm an toàn hiện trường, hỗ trợ/cứu giúp người bị nạn trong khả năng, cảnh báo các xe khác và thông báo cơ quan chức năng."}, {"id": 13, "cat": "Kỹ thuật", "critical": false, "numeric": false, "q": "Khi xuống dốc dài bằng ô tô, cách điều khiển nào an toàn hơn?", "opts": ["Về số thấp phù hợp để hãm bằng động cơ, kiểm soát tốc độ", "Về số N để xe trôi tự do", "Tắt máy để tiết kiệm nhiên liệu"], "a": 0, "why": "Dùng số thấp phù hợp giúp tận dụng lực hãm của động cơ. Không thả trôi ở số N hoặc tắt máy; tránh rà phanh liên tục gây quá nhiệt."}, {"id": 14, "cat": "Kỹ thuật", "critical": false, "numeric": false, "q": "Khi mặt đường trơn do mưa, thao tác nào nên tránh?", "opts": ["Giảm tốc độ từ sớm", "Tăng khoảng cách với xe trước", "Phanh gấp hoặc đánh lái đột ngột"], "a": 2, "why": "Mặt đường trơn làm giảm độ bám. Giảm tốc độ từ sớm, giữ khoảng cách lớn hơn và thao tác ga, phanh, lái nhẹ nhàng."}, {"id": 15, "cat": "Cấu tạo", "critical": false, "numeric": false, "q": "Đèn cảnh báo áp suất dầu bôi trơn động cơ màu đỏ bật sáng khi xe đang chạy. Nên làm gì?", "opts": ["Tiếp tục chạy đến hết hành trình", "Dừng ở nơi an toàn và tắt động cơ để kiểm tra/nhờ hỗ trợ", "Tăng ga để đèn tắt"], "a": 1, "why": "Áp suất dầu thấp có thể khiến động cơ hư hỏng nghiêm trọng. Dừng xe ở vị trí an toàn, tắt máy và kiểm tra theo hướng dẫn; không cố chạy tiếp."}, {"id": 16, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển hình tròn nền đỏ, có một vạch ngang màu trắng ở giữa có ý nghĩa gì?", "opts": ["Đường một chiều", "Cấm đi ngược chiều", "Cấm dừng xe"], "a": 1, "why": "Biển P.102 “Cấm đi ngược chiều” có dạng hình tròn, nền đỏ, vạch ngang trắng. Không được đi vào từ hướng đặt biển."}, {"id": 17, "cat": "Biển báo", "critical": false, "numeric": true, "q": "Biển tròn viền đỏ, nền trắng, ghi số 50 màu đen có ý nghĩa gì?", "opts": ["Tốc độ tối đa cho phép là 50 km/h", "Tốc độ tối thiểu là 50 km/h", "Khoảng cách đến nơi nguy hiểm là 50 m"], "a": 0, "why": "Biển hạn chế tốc độ tối đa cho biết xe không được chạy quá trị số ghi trên biển. Phải chú ý biển hết hạn chế hoặc biển báo mới phía sau."}, {"id": 18, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tròn nền xanh, mũi tên trắng chỉ thẳng có ý nghĩa gì?", "opts": ["Đường cụt", "Phải đi thẳng", "Được quay đầu"], "a": 1, "why": "Biển hiệu lệnh nền xanh hình tròn yêu cầu người lái xe thực hiện hướng đi bắt buộc theo mũi tên."}, {"id": 19, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tam giác viền đỏ có hình trẻ em qua đường cảnh báo điều gì?", "opts": ["Gần trường học hoặc nơi thường có trẻ em qua đường", "Cấm trẻ em đi bộ", "Đường dành riêng cho trẻ em"], "a": 0, "why": "Biển nguy hiểm/cảnh báo nhắc người lái xe giảm tốc độ, chú ý quan sát trẻ em có thể băng qua đường."}, {"id": 20, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tròn viền đỏ có hình chiếc còi bị gạch chéo có ý nghĩa gì?", "opts": ["Bắt buộc bấm còi", "Cấm sử dụng còi", "Có trạm sửa chữa còi"], "a": 1, "why": "Biển cấm thể hiện hành vi không được thực hiện trong phạm vi hiệu lực của biển; hình còi gạch chéo là cấm sử dụng còi."}, {"id": 21, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tròn viền đỏ có mũi tên quay đầu bị gạch chéo có ý nghĩa gì?", "opts": ["Cấm quay đầu xe", "Chỉ được quay đầu", "Đường vòng bắt buộc"], "a": 0, "why": "Đây là biển cấm quay đầu xe. Phân biệt với biển cấm rẽ trái hoặc cấm rẽ phải."}, {"id": 22, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tam giác viền đỏ có dấu chấm than ở giữa thường dùng để làm gì?", "opts": ["Báo hiệu nguy hiểm khác cần chú ý", "Báo hết đường ưu tiên", "Báo đường dành cho người đi bộ"], "a": 0, "why": "Biển cảnh báo nguy hiểm khác được dùng khi có nguy cơ cần chú ý nhưng không thuộc một hình cảnh báo cụ thể hơn."}, {"id": 23, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tròn nền xanh có hình người đi bộ màu trắng thường chỉ dẫn gì?", "opts": ["Đường cấm người đi bộ", "Đường dành cho người đi bộ", "Nơi người đi bộ bị cấm qua"], "a": 1, "why": "Biển hiệu lệnh nền xanh chỉ dẫn phần đường dành riêng cho người đi bộ; không nhầm với biển cấm người đi bộ nền trắng viền đỏ."}, {"id": 24, "cat": "Biển báo", "critical": false, "numeric": false, "q": "Biển tròn viền đỏ có hình xe tải màu đen thường biểu thị điều gì?", "opts": ["Đường dành riêng cho xe tải", "Cấm xe tải", "Nơi đỗ xe tải"], "a": 1, "why": "Biển cấm theo loại phương tiện có hình phương tiện bị cấm. Cần đọc thêm biển phụ nếu có để xác định phạm vi/ngoại lệ."}, {"id": 25, "cat": "Biển báo", "critical": false, "numeric": true, "q": "Biển tròn viền đỏ ghi chiều cao 2,1 m có ý nghĩa gì?", "opts": ["Xe cao hơn 2,1 m không được đi qua", "Xe phải cách biển 2,1 m", "Đường rộng 2,1 m"], "a": 0, "why": "Đây là biển hạn chế chiều cao. Người lái phải so chiều cao toàn bộ xe và hàng hóa với giới hạn ghi trên biển."}, {"id": 26, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Khi đi vào nơi giao nhau có vòng xuyến, người lái xe phải nhường đường cho xe đến từ hướng nào?", "opts": ["Bên trái", "Bên phải", "Phía sau"], "a": 0, "why": "Tại nơi giao nhau có vòng xuyến, phải nhường đường cho xe đi đến từ bên trái theo quy tắc trong bộ câu hỏi sát hạch."}, {"id": 27, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Tại nơi giao nhau không có báo hiệu đi theo vòng xuyến và các xe đến từ các hướng ngang nhau, cần nhường xe nào?", "opts": ["Xe đến từ bên phải", "Xe đến từ bên trái", "Xe ở phía sau"], "a": 0, "why": "Khi các hướng có mức ưu tiên ngang nhau tại nơi giao nhau không có vòng xuyến, áp dụng quy tắc nhường xe đến từ bên phải."}, {"id": 28, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Trên đường hẹp, hai xe đi ngược chiều gặp nhau; một xe lên dốc, một xe xuống dốc. Xe nào phải nhường?", "opts": ["Xe lên dốc", "Xe xuống dốc", "Xe nào lớn hơn"], "a": 1, "why": "Theo quy tắc tránh xe trên đường hẹp, xe xuống dốc phải nhường xe lên dốc, trừ trường hợp có quy định/điều kiện cụ thể khác tại vị trí tránh."}, {"id": 29, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Khi muốn rẽ trái tại nơi giao nhau, người lái xe phải nhường cho đối tượng nào?", "opts": ["Xe đi ngược chiều đang đi thẳng hoặc rẽ phải", "Chỉ xe đi phía sau", "Không phải nhường xe nào"], "a": 0, "why": "Xe rẽ trái phải nhường đường cho xe đi ngược chiều đang đi thẳng hoặc rẽ phải và người đi bộ đang qua đường."}, {"id": 30, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Xe đang đi trên đường nhánh muốn nhập vào đường chính. Xe phải làm gì?", "opts": ["Tăng tốc nhập ngay", "Nhường đường cho xe đang đi trên đường chính", "Bấm còi để xe đường chính tránh"], "a": 1, "why": "Xe từ đường nhánh đi ra đường chính phải nhường đường cho xe đang đi trên đường chính."}, {"id": 31, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Khi có xe ưu tiên đang phát tín hiệu ưu tiên theo quy định, người tham gia giao thông phải làm gì?", "opts": ["Tăng tốc chạy trước", "Giảm tốc độ, đi sát lề phải hoặc dừng lại để nhường đường phù hợp", "Bám theo xe ưu tiên"], "a": 1, "why": "Phải nhanh chóng giảm tốc độ, tránh hoặc dừng sát lề phải để nhường đường, không cản trở xe ưu tiên."}, {"id": 32, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Khi đèn tín hiệu giao thông màu đỏ, người lái xe phải dừng ở đâu?", "opts": ["Sau giao lộ", "Trước vạch dừng; nếu không có vạch thì dừng trước đèn theo quy tắc", "Giữa giao lộ"], "a": 1, "why": "Dừng trước vạch dừng. Không có vạch dừng thì dừng trước đèn tín hiệu theo vị trí bảo đảm an toàn."}, {"id": 33, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Khi có người đi bộ đang qua đường trên vạch qua đường, xe chuẩn bị rẽ phải phải làm gì?", "opts": ["Rẽ ngay vì đèn xanh", "Nhường người đi bộ, chỉ đi khi bảo đảm an toàn", "Bấm còi để người đi bộ dừng"], "a": 1, "why": "Đèn xanh không cho phép gây nguy hiểm cho người đi bộ. Khi rẽ vẫn phải quan sát và nhường người đi bộ đang qua đường."}, {"id": 34, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Khi đèn đỏ tại đường ngang đường sắt hoặc cần chắn đang hạ, người lái xe phải làm gì?", "opts": ["Lách qua nếu chưa thấy tàu", "Dừng trước vạch dừng/cần chắn, không đi qua", "Tăng tốc vượt nhanh"], "a": 1, "why": "Không được vượt đường ngang khi có tín hiệu cấm hoặc cần chắn đang đóng/hạ. Chờ tín hiệu cho phép và quan sát an toàn."}, {"id": 35, "cat": "Sa hình", "critical": false, "numeric": false, "q": "Tại nơi giao nhau có biển báo đường ưu tiên, xe đi trên đường ưu tiên so với xe từ đường không ưu tiên được xử lý thế nào?", "opts": ["Xe trên đường ưu tiên được đi trước theo quy tắc", "Xe từ đường không ưu tiên được đi trước", "Hai xe luôn phải dừng"], "a": 0, "why": "Xe từ đường không ưu tiên phải nhường xe trên đường ưu tiên. Vẫn phải quan sát và tuân thủ đèn/hiệu lệnh nếu có."}];
+const CRITICAL = [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 34, 35, 47, 48, 52, 53, 55, 58, 63, 64, 65, 66, 67, 68, 70, 71, 72, 73, 74, 85, 86, 87, 88, 89, 90, 91, 92, 93, 97, 98, 102, 117, 163, 165, 167, 197, 198, 206, 215, 226, 234, 245, 246, 252, 253, 254, 255, 260];
+const TOPICS = {"19": "Hành vi bị nghiêm cấm", "20": "Xe không đủ điều kiện/đã hết niên hạn", "21": "Điều kiện tổ chức đua xe", "22": "Xử lý đua xe trái phép", "23": "Chất ma túy khi lái xe", "24": "Nồng độ cồn", "25": "Xử phạt nồng độ cồn", "26": "Đối tượng bị cấm dùng rượu bia khi tham gia giao thông", "27": "Giao xe cho người không đủ điều kiện", "28": "Hành vi bị nghiêm cấm", "30": "Hành vi bị cấm", "32": "Hành vi bị nghiêm cấm", "34": "Nhường người đi bộ/xe lăn", "35": "Giảm tốc độ trong tình huống nguy hiểm", "47": "Trường hợp cấm vượt", "48": "Tín hiệu xin vượt", "52": "Quy tắc với mô tô", "53": "Trường hợp cấm vượt", "55": "Trường hợp cấm quay đầu", "58": "Trường hợp cấm lùi xe", "63": "Quy tắc người lái mô tô", "64": "Quy tắc người lái mô tô", "65": "Quy tắc người lái mô tô", "66": "Người được chở trên mô tô", "67": "Người được chở trên mô tô", "68": "Quy tắc người lái/người được chở", "70": "Hành vi cấm với mô tô", "71": "Hành vi cấm với mô tô", "72": "Hành vi cấm với mô tô", "73": "Người được chở trên mô tô", "74": "Người được chở trên mô tô", "85": "Lùi xe an toàn", "86": "Lùi xe nơi tầm nhìn hạn chế", "87": "Nhường đường", "88": "Tránh xe ngược chiều", "89": "Xe lên dốc/xuống dốc", "90": "Đường cong hạn chế tầm nhìn", "91": "Nhường đường tại giao nhau", "92": "Nhường đường tại vòng xuyến", "93": "Nhường đường nơi không có vòng xuyến", "97": "Xe ưu tiên", "98": "Xe ưu tiên", "102": "Đường ngang đường sắt", "117": "Nhập làn cao tốc", "163": "Giảm tốc độ để bảo đảm an toàn", "165": "Xử lý tình huống trên đường", "167": "Xe buýt đón/trả khách", "197": "Trách nhiệm khi xảy ra tai nạn", "198": "Nhường người đi bộ", "206": "Đi xe tay ga xuống dốc", "215": "Điều khiển xe trên đường vòng", "226": "Lái xe trên đường trơn", "234": "Mở cửa xe an toàn", "245": "Lái xe khi trời mưa", "246": "Lùi xe an toàn", "252": "Xuống dốc dài bằng xe số tự động", "253": "Từ đường nhánh ra đường chính", "254": "Sử dụng điện thoại khi lái xe", "255": "Thói quen nguy hiểm với xe tay ga", "260": "Điều khiển tay ga an toàn"};
+let learnPool = QUESTIONS.slice(), learnIndex=0, selected=null, learnRound=1, learnShuffled=false;
+let examSet=[], examAnswers={}, examTimer=null, seconds=22*60, examStarted=false;
+const $=id=>document.getElementById(id);
+function showTab(name){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+ $(name).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(button=>{
+  const active=button.dataset.tab===name;
+  button.classList.toggle('active',active);
+  if(active)button.setAttribute('aria-current','true');
+  else button.removeAttribute('aria-current');
+ });
+ if(name==='critical') renderCritical();
+ if(name==='learn') renderLearn();
+ if(name==='exam' && !examStarted) {$('examIntro').classList.remove('hidden');}
+ $('studyTabs').scrollIntoView({block:'start'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function getDone(){try{return JSON.parse(localStorage.getItem('c1critical')||'[]')}catch(e){return []}}
+function saveDone(a){localStorage.setItem('c1critical',JSON.stringify(a));updateProgress()}
+function updateProgress(){
+ const n=getDone().length, p=Math.round(n/60*100);
+ $('criticalProgressText').textContent=n+'/60 câu đã ôn';$('criticalPercent').textContent=p+'%';$('criticalProgressBar').style.width=p+'%';
+ if($('critDone')){$('critDone').textContent=n+'/60 đã ôn';$('critBar').style.width=p+'%'}
+}
+function renderCritical(){
+ const done=getDone();
+ $('criticalList').innerHTML=CRITICAL.map(id=>`<div class="critical-item ${done.includes(id)?'done':''}"><label><input type="checkbox" ${done.includes(id)?'checked':''} onchange="toggleCritical(${id},this)"><span class="num">Câu ${id}</span><span>${TOPICS[id]||'Tình huống an toàn giao thông'}</span></label></div>`).join('');
+ updateProgress();
+}
+function toggleCritical(id,checkbox){
+ const done=getDone();
+ saveDone(checkbox.checked?[...new Set([...done,id])]:done.filter(x=>x!==id));
+ checkbox.closest('.critical-item').classList.toggle('done',checkbox.checked);
+}
+function resetCritical(){if(confirm('Đặt lại toàn bộ tiến độ 60 câu điểm liệt?')){saveDone([]);renderCritical()}}
+function getWrongIds(){try{return JSON.parse(localStorage.getItem('c1wrong')||'[]')}catch(e){return []}}
+function saveWrongIds(ids){localStorage.setItem('c1wrong',JSON.stringify([...new Set(ids)]))}
+function filteredQuestions(){
+ const f=$('filter').value, s=$('search').value.trim().toLowerCase();
+ let base=QUESTIONS.slice();
+ if(f==='Câu sai') base=base.filter(q=>getWrongIds().includes(q.id));
+ else if(f==='Điểm liệt') base=base.filter(q=>q.critical);
+ else if(f!=='all') base=base.filter(q=>q.cat===f);
+ return base.filter(q=>(!s||(String(q.id).includes(s)||q.q.toLowerCase().includes(s)||q.cat.toLowerCase().includes(s))));
+}
+
+function signVisual(id){
+ const wrap=(body)=>`<div style="display:flex;justify-content:center;margin:8px 0 14px"><svg viewBox="0 0 120 100" width="112" height="92" role="img" aria-label="Minh họa biển báo">${body}</svg></div>`;
+ const redCircle=`<circle cx="60" cy="50" r="36" fill="#fff" stroke="#d52b35" stroke-width="8"/>`;
+ const tri=`<path d="M60 8 L108 88 H12 Z" fill="#fff" stroke="#d52b35" stroke-width="7" stroke-linejoin="round"/>`;
+ if(id===16)return wrap(`<circle cx="60" cy="50" r="36" fill="#d52b35"/><rect x="27" y="42" width="66" height="16" rx="2" fill="#fff"/>`);
+ if(id===17)return wrap(`${redCircle}<text x="60" y="58" text-anchor="middle" font-size="27" font-weight="800" fill="#17243a">50</text>`);
+ if(id===18)return wrap(`<circle cx="60" cy="50" r="38" fill="#1673d1"/><path d="M60 18 V76 M42 38 L60 18 L78 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`);
+ if(id===19)return wrap(`${tri}<circle cx="48" cy="47" r="5" fill="#17243a"/><circle cx="70" cy="47" r="5" fill="#17243a"/><path d="M48 54 L45 69 L39 77 M48 60 L58 68 L60 80 M70 54 L66 69 L61 78 M70 61 L81 67 L86 78" fill="none" stroke="#17243a" stroke-width="4" stroke-linecap="round"/>`);
+ if(id===20)return wrap(`${redCircle}<path d="M33 58 L48 58 L64 68 L64 34 L48 44 L33 44 Z M71 42 Q84 50 71 60 M78 34 Q98 50 78 68" fill="none" stroke="#17243a" stroke-width="4" stroke-linejoin="round"/><path d="M33 22 L88 78" stroke="#d52b35" stroke-width="7"/>`);
+ if(id===21)return wrap(`${redCircle}<path d="M48 70 V45 Q48 29 63 29 Q78 29 78 45 V51 M67 42 L78 52 L88 42" fill="none" stroke="#17243a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 22 L88 78" stroke="#d52b35" stroke-width="7"/>`);
+ if(id===22)return wrap(`${tri}<text x="60" y="69" text-anchor="middle" font-size="53" font-weight="800" fill="#17243a">!</text>`);
+ if(id===23)return wrap(`<circle cx="60" cy="50" r="38" fill="#1673d1"/><circle cx="60" cy="27" r="7" fill="#fff"/><path d="M58 38 L48 57 L63 61 L73 78 M55 45 L72 52 M48 57 L40 78" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`);
+ if(id===24)return wrap(`${redCircle}<rect x="30" y="42" width="48" height="23" rx="3" fill="#17243a"/><rect x="60" y="33" width="22" height="32" rx="3" fill="#17243a"/><circle cx="42" cy="68" r="6" fill="#17243a"/><circle cx="70" cy="68" r="6" fill="#17243a"/>`);
+ if(id===25)return wrap(`${redCircle}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#17243a">2,1m</text>`);
+ return "";
+}
+
+function renderLearn(){
+ if(!learnShuffled) learnPool=filteredQuestions();
+ else { const validIds=new Set(filteredQuestions().map(q=>q.id)); learnPool=learnPool.filter(q=>validIds.has(q.id)); }
+ $('learnControls').classList.toggle('hidden',!learnPool.length);
+ $('learnActions').classList.toggle('hidden',!learnPool.length);
+ $('learnAnnouncement').textContent='';
+ if(!learnPool.length){
+   updateLearnStatus();
+   $('learnCard').innerHTML=`<div class="feedback"><b>Chưa có câu phù hợp.</b><p>Đổi bộ lọc hoặc từ khóa để hiện lại câu hỏi.</p><button id="resetLearn" class="btn primary" onclick="resetLearnFilter()">Quay lại tất cả câu →</button></div>`;
+   return;
+ }
+ if(learnIndex>=learnPool.length)learnIndex=0;
+ const q=learnPool[learnIndex];
+ $('learnCard').innerHTML=`<div class="row">
+  <span class="muted">Câu mẫu ${q.id}</span><span class="chip">${q.cat}</span>
+  ${q.critical?'<span class="chip red">Điểm liệt mẫu</span>':''}${q.numeric?'<span class="chip gold">Có số liệu</span>':''}
+  <span id="learnWrongBadge" class="chip red hidden">Cần ôn lại</span>
+ </div>
+ ${learnPool.length===1?'<p class="muted">Bộ lọc có 1 câu. Chọn “Vòng tiếp” để làm lại câu này.</p>':''}
+ <h3 id="learnQuestion" class="qtext" tabindex="-1">${q.q}</h3>
+ ${q.cat==='Biển báo'?signVisual(q.id):''}
+ <div class="options" role="group" aria-labelledby="learnQuestion">${q.opts.map((option,index)=>`<label class="opt">
+  <input type="radio" name="learnOpt" onchange="answerLearn(${index})"><span><b>${String.fromCharCode(65+index)}.</b> ${option}</span>
+ </label>`).join('')}</div>
+ <div id="learnFeedback" class="feedback hidden"></div>`;
+ updateLearnStatus(q);
+ if(selected!==null)showLearnAnswer(q);
+}
+function updateLearnStatus(q){
+ const wrongIds=getWrongIds();
+ $('learnCount').textContent=`${learnPool.length} câu phù hợp · ${wrongIds.length} câu cần ôn lại`;
+ if(!q)return;
+ const position=`Câu ${learnIndex+1}/${learnPool.length} · Vòng ${learnRound}`;
+ if($('learnPosition').textContent!==position)$('learnPosition').textContent=position;
+ $('learnNext').textContent=learnPool.length===1?'Vòng tiếp →':'Câu tiếp →';
+ $('learnWrongBadge').classList.toggle('hidden',!wrongIds.includes(q.id));
+ $('learnMastered').classList.toggle('hidden',!wrongIds.includes(q.id));
+}
+function showLearnAnswer(q){
+ const correct=selected===q.a;
+ const feedback=$('learnFeedback');
+ document.querySelectorAll('#learnCard .opt').forEach((label,index)=>{
+  const input=label.querySelector('input');
+  input.checked=index===selected;
+  input.disabled=index!==selected;
+  label.classList.toggle('correct',index===q.a);
+  label.classList.toggle('wrong',index===selected&&!correct);
+ });
+ const response=correct?'Chính xác!':'Chưa đúng. Câu này đã được lưu để ôn lại.';
+ const letter=String.fromCharCode(65+q.a);
+ feedback.className=`feedback ${correct?'good':'bad'}`;
+ feedback.innerHTML=`<b>${response}</b><div class="explain">${q.why}</div><div class="muted" style="margin-top:6px">Đáp án: ${letter}.</div>`;
+ $('learnAnnouncement').textContent=`${response} Đáp án ${letter}.`;
+}
+function bringLearnQuestionIntoView(){
+ const question=$('learnQuestion');
+ if(!question)return;
+ const bounds=question.getBoundingClientRect();
+ const navigationBottom=$('learnControls').getBoundingClientRect().bottom;
+ if(bounds.top<navigationBottom||bounds.bottom>window.innerHeight)question.scrollIntoView({block:'start'});
+}
+function resetLearnFilter(){
+ $('filter').value='all';
+ $('search').value='';
+ resetLearnPosition();
+ $('learnQuestion').focus({preventScroll:true});
+ bringLearnQuestionIntoView();
+}
+function resetLearnPosition(){
+ learnShuffled=false;
+ learnIndex=0;
+ learnRound=1;
+ selected=null;
+ renderLearn();
+}
+function answerLearn(i){
+ const q=learnPool[learnIndex];
+ if(!q||selected!==null||i<0||i>=q.opts.length)return;
+ selected=i;
+ if(i!==q.a){let wrong=getWrongIds();wrong.push(q.id);saveWrongIds(wrong)}
+ updateLearnStatus(q);
+ showLearnAnswer(q);
+ $('learnFeedback').scrollIntoView({block:'nearest'});
+}
+function moveLearn(d){
+ if(!learnPool.length)return;
+ const old=learnIndex;
+ learnIndex=(learnIndex+d+learnPool.length)%learnPool.length;
+ if(d>0 && old===learnPool.length-1)learnRound++;
+ if(d<0 && old===0)learnRound=Math.max(1,learnRound-1);
+ selected=null;
+ renderLearn();
+ bringLearnQuestionIntoView();
+}
+function shuffleLearn(){
+ learnPool=filteredQuestions();
+ for(let i=learnPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[learnPool[i],learnPool[j]]=[learnPool[j],learnPool[i]]}
+ learnShuffled=true;learnIndex=0;learnRound=1;selected=null;renderLearn();
+}
+function retryLearn(){
+ selected=null;
+ renderLearn();
+ bringLearnQuestionIntoView();
+}
+function markMastered(){
+ const q=learnPool[learnIndex];
+ saveWrongIds(getWrongIds().filter(id=>id!==q.id));
+ retryLearn();
+ const focusTarget=$('learnQuestion')||$('resetLearn');
+ focusTarget.focus();
+}
+$('filter').addEventListener('change',resetLearnPosition);
+$('search').addEventListener('input',resetLearnPosition);
+document.addEventListener('keydown',e=>{
+ if($('learn').classList.contains('hidden')||!learnPool.length||e.altKey||e.ctrlKey||e.metaKey)return;
+ const focused=document.activeElement;
+ if(['TEXTAREA','SELECT'].includes(focused.tagName))return;
+ if(focused.tagName==='INPUT'&&(focused.type!=='radio'||selected===null))return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();
+  moveLearn(e.key==='ArrowRight'?1:-1);
+ }
+ if(['1','2','3'].includes(e.key) && selected===null)answerLearn(Number(e.key)-1);
+});
+
+function startExam(){
+ examSet=QUESTIONS.slice(); // 35 questions matching the C1 topic distribution
+ examAnswers={};seconds=22*60;examStarted=true;
+ $('examIntro').classList.add('hidden');$('examResult').classList.add('hidden');$('examBody').classList.remove('hidden');$('examControls').classList.remove('hidden');
+ renderExam();
+ updateExamCount();
+ $('examQuestion0').focus({preventScroll:true});
+ $('examQuestion0').scrollIntoView({block:'start'});
+ clearInterval(examTimer);examTimer=setInterval(()=>{seconds--;updateTimer();if(seconds<=0)submitExam(true)},1000);updateTimer();
+}
+function updateTimer(){const m=Math.floor(seconds/60),s=seconds%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function updateExamCount(){
+ $('examCount').textContent=`${Object.keys(examAnswers).length}/${examSet.length} câu đã chọn`;
+}
+function answerExam(questionIndex,optionIndex){
+ examAnswers[questionIndex]=optionIndex;
+ updateExamCount();
+}
+function renderExam(){
+ $('examBody').innerHTML=examSet.map((q,idx)=>`<div class="card exam-question">
+  <div class="row"><b>Câu ${idx+1}/${examSet.length}</b><span class="chip">${q.cat}</span>${q.critical?'<span class="chip red">Điểm liệt</span>':''}</div>
+  <h3 id="examQuestion${idx}" class="qtext" tabindex="-1">${q.q}</h3>
+  ${q.cat==='Biển báo'?signVisual(q.id):''}
+  <div class="options" role="group" aria-labelledby="examQuestion${idx}">${q.opts.map((option,index)=>`<label class="opt">
+   <input type="radio" name="exam${idx}" ${examAnswers[idx]===index?'checked':''} onchange="answerExam(${idx},${index})"><span>${String.fromCharCode(65+index)}. ${option}</span>
+  </label>`).join('')}</div>
+ </div>`).join('')+`<div class="toolbar"><button class="btn primary" onclick="submitExam(false)">Nộp bài và xem kết quả</button></div>`;
+}
+function submitExam(timeout){
+ if(!examStarted)return;clearInterval(examTimer);
+ let correct=0,criticalWrong=false,details=[];
+ examSet.forEach((q,i)=>{let ok=examAnswers[i]===q.a;if(ok)correct++;if(q.critical&&!ok)criticalWrong=true;details.push({q,chosen:examAnswers[i],ok})});
+ const pass=correct>=32&&!criticalWrong;
+ $('examBody').classList.add('hidden');$('examResult').classList.remove('hidden');
+ $('examControls').classList.add('hidden');
+ $('examResult').innerHTML=`<div class="feedback ${pass?'good':'bad'}"><h2>${pass?'ĐẠT MỤC TIÊU ĐỀ LUYỆN':'CHƯA ĐẠT – CẦN ÔN THÊM'}</h2><div style="font-size:30px;font-weight:800">${correct}/35</div><p>${criticalWrong?'Bạn trả lời sai câu điểm liệt. Dù đủ điểm vẫn không đạt.':(correct>=32?'Đạt ngưỡng 32/35 của C1.':'Cần đạt ít nhất 32/35.')}</p>${timeout?'<p>Hết thời gian 22 phút.</p>':''}</div>
+ <h3>Đối chiếu câu trả lời</h3>${details.map((d,i)=>`<div class="card" style="padding:13px;margin:9px 0"><div class="row"><b>Câu ${i+1}</b><span class="chip">${d.q.cat}</span>${d.q.critical?'<span class="chip red">Điểm liệt</span>':''}<span class="chip ${d.ok?'':'red'}">${d.ok?'Đúng':'Sai / bỏ trống'}</span></div><p><b>${d.q.q}</b></p><p>Đáp án đúng: <b>${String.fromCharCode(65+d.q.a)}. ${d.q.opts[d.q.a]}</b></p><p class="muted">${d.q.why}</p></div>`).join('')}
+ <div class="toolbar"><button class="btn primary" onclick="startExam()">Làm đề luyện lại</button><button class="btn ghost" onclick="showTab('learn')">Ôn câu hỏi có giải thích</button></div>`;
+ examStarted=false;
+ if(!$('exam').classList.contains('hidden')){
+  $('examResult').focus({preventScroll:true});
+  $('examResult').scrollIntoView({block:'start'});
+ }
+}
+updateProgress();renderCritical();renderLearn();
+</script>
+</body>
+</html>
